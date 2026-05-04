@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Krislaw Kitchen — Fresh Cuts & Hot Meals</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --red: #C0392B;
+    --dark-red: #922B21;
+    --cream: #FDF6EC;
+    --brown: #6E3B1E;
+    --dark: #1A0A00;
+    --gold: #D4A017;
+    --light: #FFF8F0;
+    --gray: #888;
+    --border: #F0E4D4;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { font-family:'DM Sans',sans-serif; background:var(--cream); color:var(--dark); }
+
+  /* LOADER */
+  #loader {
+    position:fixed; inset:0; z-index:9999;
+    background: linear-gradient(135deg, #1A0A00 0%, #3D1A08 60%, #6E3B1E 100%);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    transition: opacity .6s ease, visibility .6s ease;
+  }
+  #loader.hidden { opacity:0; visibility:hidden; pointer-events:none; }
+  .loader-logo-ring {
+    width:150px; height:150px; border-radius:50%;
+    border:3px solid rgba(212,160,23,0.3);
+    display:flex; align-items:center; justify-content:center;
+    position:relative; animation: ringPulse 2s ease-in-out infinite;
+  }
+  .loader-logo-ring::before {
+    content:''; position:absolute; inset:-8px; border-radius:50%;
+    border:2px solid transparent;
+    border-top-color:var(--gold); border-right-color:var(--gold);
+    animation: spin 1.2s linear infinite;
+  }
+  .loader-logo-ring::after {
+    content:''; position:absolute; inset:-16px; border-radius:50%;
+    border:1px solid transparent;
+    border-bottom-color:rgba(192,57,43,0.6);
+    animation: spin 2s linear infinite reverse;
+  }
+  .loader-logo {
+    width:120px; height:120px; border-radius:50%;
+    object-fit:cover; border:3px solid rgba(255,255,255,0.15);
+    animation: logoFadeIn .8s .3s ease both;
+  }
+  .loader-brand {
+    margin-top:28px; text-align:center;
+    animation: fadeUp .7s .5s ease both;
+  }
+  .loader-brand h1 {
+    font-family:'Playfair Display',serif; font-size:1.9rem; color:#fff;
+    letter-spacing:0.04em;
+  }
+  .loader-brand h1 span { color:var(--gold); }
+  .loader-brand p { color:#9c7a60; font-size:.85rem; margin-top:4px; letter-spacing:.08em; text-transform:uppercase; }
+  .loader-dots {
+    display:flex; gap:8px; margin-top:36px;
+    animation: fadeUp .7s .7s ease both;
+  }
+  .loader-dots span {
+    width:8px; height:8px; border-radius:50%; background:var(--gold); opacity:.3;
+    animation: dotBounce 1.2s ease-in-out infinite;
+  }
+  .loader-dots span:nth-child(2) { animation-delay:.15s; }
+  .loader-dots span:nth-child(3) { animation-delay:.3s; }
+
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @keyframes ringPulse { 0%,100%{box-shadow:0 0 0 0 rgba(212,160,23,0.2)} 50%{box-shadow:0 0 0 12px rgba(212,160,23,0)} }
+  @keyframes logoFadeIn { from{opacity:0;transform:scale(.8)} to{opacity:1;transform:scale(1)} }
+  @keyframes dotBounce { 0%,100%{opacity:.3;transform:translateY(0)} 50%{opacity:1;transform:translateY(-6px)} }
+
+  /* NAV */
+  nav {
+    position:fixed; top:0; width:100%; z-index:100;
+    background:rgba(26,10,0,0.96); backdrop-filter:blur(8px);
+    padding:0 5%;
+    display:flex; align-items:center; justify-content:space-between;
+    height:64px; border-bottom:1px solid #3a1c08;
+  }
+  .logo {
+    font-family:'Playfair Display',serif; font-size:1.4rem; color:#fff;
+    letter-spacing:0.02em;
+  }
+  .logo span { color:var(--gold); }
+  .nav-links { display:flex; gap:28px; list-style:none; }
+  .nav-links a { color:#ccc; text-decoration:none; font-size:.9rem; font-weight:500; transition:.2s; }
+  .nav-links a:hover { color:var(--gold); }
+  .nav-right { display:flex; align-items:center; gap:16px; }
+  .cart-btn {
+    background:var(--red); color:#fff; border:none; padding:8px 18px;
+    border-radius:24px; font-size:.88rem; font-weight:600; cursor:pointer;
+    display:flex; align-items:center; gap:8px; transition:.2s;
+  }
+  .cart-btn:hover { background:var(--dark-red); }
+  .cart-count {
+    background:#fff; color:var(--red); border-radius:50%;
+    width:20px; height:20px; display:flex; align-items:center; justify-content:center;
+    font-size:.75rem; font-weight:700;
+  }
+  .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; background:none; border:none; }
+  .hamburger span { width:24px; height:2px; background:#fff; border-radius:2px; }
+
+  /* HERO */
+  .hero {
+    min-height:100vh; display:flex; align-items:center;
+    background: linear-gradient(135deg, #1A0A00 0%, #3D1A08 50%, #6E3B1E 100%);
+    padding:100px 5% 60px;
+    position:relative; overflow:hidden;
+  }
+  .hero::before {
+    content:''; position:absolute; inset:0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Ccircle cx='30' cy='30' r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .hero-content { max-width:600px; position:relative; z-index:1; }
+  .hero-badge {
+    display:inline-block; background:rgba(212,160,23,0.15); border:1px solid var(--gold);
+    color:var(--gold); font-size:.78rem; font-weight:600; letter-spacing:.1em;
+    padding:5px 14px; border-radius:20px; text-transform:uppercase; margin-bottom:20px;
+    animation: fadeUp .6s ease both;
+  }
+  .hero h1 {
+    font-family:'Playfair Display',serif; font-size:clamp(2.4rem,5vw,4rem);
+    color:#fff; line-height:1.15; margin-bottom:20px;
+    animation: fadeUp .7s .1s ease both;
+  }
+  .hero h1 em { color:var(--gold); font-style:normal; }
+  .hero p {
+    color:#c8a98a; font-size:1.05rem; line-height:1.7; max-width:480px; margin-bottom:36px;
+    animation: fadeUp .7s .2s ease both;
+  }
+  .hero-btns { display:flex; gap:14px; flex-wrap:wrap; animation: fadeUp .7s .3s ease both; }
+  .btn-primary {
+    background:var(--red); color:#fff; padding:14px 30px; border-radius:30px;
+    text-decoration:none; font-weight:600; font-size:.95rem; transition:.2s;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn-primary:hover { background:var(--dark-red); transform:translateY(-1px); }
+  .btn-outline {
+    background:transparent; color:#fff; padding:14px 28px; border-radius:30px;
+    text-decoration:none; font-weight:600; font-size:.95rem; border:1.5px solid rgba(255,255,255,0.3);
+    transition:.2s; display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn-outline:hover { border-color:#fff; background:rgba(255,255,255,0.08); }
+  .hero-stats {
+    display:flex; gap:40px; margin-top:52px; flex-wrap:wrap;
+    animation: fadeUp .7s .4s ease both;
+  }
+  .stat { color:#fff; }
+  .stat-num { font-family:'Playfair Display',serif; font-size:1.8rem; font-weight:700; color:var(--gold); }
+  .stat-label { font-size:.8rem; color:#9c7a60; text-transform:uppercase; letter-spacing:.05em; }
+  .hero-image {
+    position:absolute; right:-40px; bottom:-20px; width:min(480px,48vw);
+    opacity:.18; pointer-events:none;
+    font-family:'Playfair Display',serif; font-size:20vw; color:#fff;
+    line-height:1; user-select:none; z-index:0;
+  }
+
+  /* MARQUEE */
+  .marquee-bar {
+    background:var(--red); color:#fff; padding:10px 0; overflow:hidden;
+    white-space:nowrap; font-size:.85rem; font-weight:600; letter-spacing:.05em;
+  }
+  .marquee-inner { display:inline-block; animation:marquee 18s linear infinite; }
+  .marquee-inner span { margin:0 30px; }
+  @keyframes marquee { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+  /* SECTION HEADERS */
+  .section { padding:80px 5%; }
+  .section-tag {
+    display:inline-block; background:rgba(192,57,43,0.1); color:var(--red);
+    font-size:.75rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
+    padding:4px 12px; border-radius:12px; margin-bottom:12px;
+  }
+  .section-title {
+    font-family:'Playfair Display',serif; font-size:clamp(1.8rem,3.5vw,2.6rem);
+    color:var(--dark); margin-bottom:10px;
+  }
+  .section-sub { color:var(--gray); max-width:500px; line-height:1.6; margin-bottom:40px; }
+
+  /* CATEGORIES */
+  .categories { background:var(--light); }
+  .cat-grid { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:40px; }
+  .cat-btn {
+    padding:9px 20px; border-radius:22px; border:1.5px solid var(--border);
+    background:#fff; color:var(--dark); font-size:.88rem; font-weight:600;
+    cursor:pointer; transition:.2s;
+  }
+  .cat-btn.active, .cat-btn:hover { background:var(--red); color:#fff; border-color:var(--red); }
+
+  /* MENU GRID */
+  .menu-grid {
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:24px;
+  }
+  .card {
+    background:#fff; border-radius:18px; overflow:hidden;
+    box-shadow:0 2px 12px rgba(0,0,0,0.06); transition:.25s; border:1px solid var(--border);
+  }
+  .card:hover { transform:translateY(-4px); box-shadow:0 8px 28px rgba(0,0,0,0.12); }
+  .card-img {
+    height:170px; display:flex; align-items:center; justify-content:center;
+    font-size:4.5rem; background:linear-gradient(135deg, #fff5ee 0%, #fde8d8 100%);
+    position:relative;
+  }
+  .badge-new {
+    position:absolute; top:12px; left:12px; background:var(--gold); color:#fff;
+    font-size:.68rem; font-weight:700; padding:3px 9px; border-radius:10px; text-transform:uppercase;
+  }
+  .badge-hot {
+    position:absolute; top:12px; left:12px; background:var(--red); color:#fff;
+    font-size:.68rem; font-weight:700; padding:3px 9px; border-radius:10px; text-transform:uppercase;
+  }
+  .card-body { padding:18px; }
+  .card-name { font-weight:700; font-size:1rem; margin-bottom:4px; }
+  .card-desc { color:var(--gray); font-size:.83rem; line-height:1.5; margin-bottom:14px; }
+  .card-footer { display:flex; align-items:center; justify-content:space-between; }
+  .price { font-family:'Playfair Display',serif; font-size:1.1rem; color:var(--red); font-weight:700; }
+  .add-btn {
+    background:var(--red); color:#fff; border:none; border-radius:50%;
+    width:36px; height:36px; font-size:1.2rem; cursor:pointer; transition:.2s;
+    display:flex; align-items:center; justify-content:center; font-weight:700;
+  }
+  .add-btn:hover { background:var(--dark-red); transform:scale(1.08); }
+  .item-count {
+    display:flex; align-items:center; gap:10px;
+  }
+  .qty-btn {
+    background:var(--border); border:none; border-radius:50%;
+    width:30px; height:30px; font-size:1rem; cursor:pointer; font-weight:700;
+    display:flex; align-items:center; justify-content:center; transition:.2s;
+  }
+  .qty-btn:hover { background:#ddd; }
+  .qty-num { font-weight:700; min-width:16px; text-align:center; }
+
+  /* ABOUT */
+  .about { background:var(--dark); color:#fff; position:relative; overflow:hidden; }
+  .about::before {
+    content:''; position:absolute; right:-80px; top:-80px;
+    width:400px; height:400px; background:radial-gradient(circle, rgba(192,57,43,0.2) 0%, transparent 70%);
+    border-radius:50%;
+  }
+  .about-grid { display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; }
+  .about-text { position:relative; z-index:1; }
+  .about-text .section-title { color:#fff; }
+  .about-text .section-sub { color:#a08070; }
+  .about-text p { color:#c8a98a; line-height:1.8; margin-bottom:20px; }
+  .about-features { display:flex; flex-direction:column; gap:16px; margin-top:30px; }
+  .feat {
+    display:flex; align-items:flex-start; gap:14px;
+    background:rgba(255,255,255,0.04); border-radius:12px; padding:16px;
+    border:1px solid rgba(255,255,255,0.07);
+  }
+  .feat-icon { font-size:1.6rem; flex-shrink:0; }
+  .feat-title { font-weight:700; color:#fff; margin-bottom:3px; }
+  .feat-desc { font-size:.83rem; color:#9c7a60; }
+  .about-visual {
+    display:flex; flex-direction:column; gap:16px; position:relative; z-index:1;
+  }
+  .info-card {
+    background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1);
+    border-radius:16px; padding:20px;
+  }
+  .info-card h3 { font-family:'Playfair Display',serif; color:var(--gold); margin-bottom:12px; font-size:1rem; }
+  .info-row { display:flex; align-items:center; gap:10px; color:#c8a98a; font-size:.88rem; margin-bottom:8px; }
+  .info-row:last-child { margin-bottom:0; }
+  .info-icon { font-size:1rem; flex-shrink:0; }
+  .hours-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .hour-row { display:flex; justify-content:space-between; font-size:.82rem; color:#c8a98a; }
+  .open-badge { display:inline-block; background:rgba(39,174,96,0.15); color:#2ecc71; border:1px solid rgba(46,204,113,0.3); font-size:.75rem; font-weight:700; padding:3px 10px; border-radius:10px; }
+
+  /* MAP STRIP */
+  .location-strip { background:var(--cream); padding:60px 5%; }
+  .location-strip .section-title { margin-bottom:20px; }
+  .map-wrapper {
+    border-radius:18px; overflow:hidden; border:2px solid var(--border);
+    height:300px; background:linear-gradient(135deg,#e8d5c0,#f5e6d8);
+    display:flex; align-items:center; justify-content:center; position:relative;
+  }
+  .map-placeholder {
+    text-align:center; color:var(--brown);
+  }
+  .map-placeholder .map-icon { font-size:3rem; margin-bottom:12px; display:block; }
+  .map-placeholder h3 { font-family:'Playfair Display',serif; font-size:1.3rem; margin-bottom:6px; }
+  .map-placeholder p { font-size:.88rem; color:var(--gray); }
+  .map-placeholder a {
+    display:inline-block; margin-top:14px; background:var(--red); color:#fff;
+    padding:10px 22px; border-radius:22px; text-decoration:none; font-weight:600; font-size:.88rem; transition:.2s;
+  }
+  .map-placeholder a:hover { background:var(--dark-red); }
+
+  /* CART SIDEBAR */
+  .cart-overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:200;
+    opacity:0; pointer-events:none; transition:.3s;
+  }
+  .cart-overlay.open { opacity:1; pointer-events:all; }
+  .cart-panel {
+    position:fixed; right:0; top:0; height:100vh; width:min(400px,100vw);
+    background:#fff; z-index:201; transform:translateX(100%); transition:.3s cubic-bezier(.4,0,.2,1);
+    display:flex; flex-direction:column;
+  }
+  .cart-panel.open { transform:translateX(0); }
+  .cart-header {
+    background:var(--dark); color:#fff; padding:20px 24px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .cart-header h2 { font-family:'Playfair Display',serif; font-size:1.2rem; }
+  .cart-close {
+    background:rgba(255,255,255,.12); border:none; color:#fff;
+    width:34px; height:34px; border-radius:50%; font-size:1.1rem; cursor:pointer; transition:.2s;
+  }
+  .cart-close:hover { background:rgba(255,255,255,.22); }
+  .cart-items { flex:1; overflow-y:auto; padding:20px 24px; }
+  .cart-empty { text-align:center; padding:60px 20px; color:var(--gray); }
+  .cart-empty .empty-icon { font-size:3rem; margin-bottom:12px; display:block; }
+  .cart-item {
+    display:flex; gap:14px; padding:14px 0; border-bottom:1px solid var(--border);
+    animation:fadeUp .3s ease;
+  }
+  .cart-item-emoji { font-size:2rem; flex-shrink:0; background:var(--light); border-radius:10px; width:48px; height:48px; display:flex; align-items:center; justify-content:center; }
+  .cart-item-info { flex:1; }
+  .cart-item-name { font-weight:700; font-size:.9rem; }
+  .cart-item-price { color:var(--red); font-weight:600; font-size:.88rem; }
+  .cart-item-controls { display:flex; align-items:center; gap:10px; margin-top:8px; }
+  .cqty-btn { background:var(--border); border:none; border-radius:50%; width:26px; height:26px; font-size:.85rem; cursor:pointer; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .remove-btn { background:rgba(192,57,43,.1); color:var(--red); border:none; border-radius:50%; width:26px; height:26px; font-size:.75rem; cursor:pointer; margin-left:auto; }
+  .cart-footer { padding:20px 24px; border-top:1px solid var(--border); background:var(--light); }
+  .subtotal { display:flex; justify-content:space-between; font-weight:700; margin-bottom:6px; }
+  .subtotal-amount { color:var(--red); font-family:'Playfair Display',serif; font-size:1.1rem; }
+  .cart-note { font-size:.78rem; color:var(--gray); margin-bottom:16px; }
+  .checkout-btn {
+    width:100%; background:var(--red); color:#fff; border:none; padding:14px;
+    border-radius:12px; font-size:1rem; font-weight:700; cursor:pointer; transition:.2s;
+  }
+  .checkout-btn:hover { background:var(--dark-red); }
+
+  /* FOOTER */
+  footer {
+    background:var(--dark); color:#9c7a60; padding:40px 5%;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px;
+  }
+  .footer-logo { font-family:'Playfair Display',serif; font-size:1.2rem; color:#fff; }
+  .footer-logo span { color:var(--gold); }
+  footer p { font-size:.83rem; }
+
+  /* TOAST */
+  .toast {
+    position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--dark); color:#fff; padding:12px 22px; border-radius:30px;
+    font-size:.88rem; font-weight:600; z-index:300; opacity:0; transition:.3s;
+    white-space:nowrap; display:flex; align-items:center; gap:8px;
+  }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* ANIM */
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+  /* MOBILE */
+  @media(max-width:768px) {
+    .nav-links { display:none; }
+    .hamburger { display:flex; }
+    .about-grid { grid-template-columns:1fr; gap:36px; }
+    .hero-image { display:none; }
+    .hero-stats { gap:24px; }
+  }
+  @media(max-width:500px) {
+    .menu-grid { grid-template-columns:1fr; }
+    .hero-btns { flex-direction:column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo-ring">
+    <img class="loader-logo" src="images (1).jpg" alt="Krislaw Kitchen Logo"/>
+    <img class="loader-logo" style="opacity:0;pointer-events:none;" alt="Logo Placeholder" src="images (1).jpg"/>
+  </div>
+  <div class="loader-brand">
+    <h1>Krislaw <span>Kitchen</span></h1>
+    <p>Fresh Cuts · Hot Meals · Oye Ekiti</p>
+  </div>
+  <div class="loader-dots">
+    <span></span><span></span><span></span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo" style="display:flex;align-items:center;gap:10px;">
+    <img src="images (1).jpg" alt="Logo" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid rgba(212,160,23,0.5)"/>
+    Krislaw <span>Kitchen</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#location">Location</a></li>
+    <li><a href="tel:+2348160496315">Call Us</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="cart-btn" onclick="openCart()">
+      🛒 Cart <span class="cart-count" id="cartCount">0</span>
+    </button>
+    <button class="hamburger" onclick="toggleMenu()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">🥩 Oye, Ekiti's Finest</div>
+    <h1>Fresh Cuts.<br/><em>Hot Meals.</em><br/>Real Flavour.</h1>
+    <p>From premium butcher cuts to richly spiced Nigerian dishes — Krislaw Kitchen brings the market's best straight to your table on University Road, Oye Ekiti.</p>
+    <div class="hero-btns">
+      <a href="#menu" class="btn-primary">🍽️ Browse Menu</a>
+      <a href="tel:+2348160496315" class="btn-outline">📞 Call to Order</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num">7AM</div>
+        <div class="stat-label">Opens Daily</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">₦2k</div>
+        <div class="stat-label">Big Portions</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">100%</div>
+        <div class="stat-label">Fresh Daily</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-image">🍖</div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-bar">
+  <div class="marquee-inner">
+    <span>🥩 Fresh Beef</span><span>🍗 Chicken</span><span>🐐 Goat Meat</span>
+    <span>🍲 Pepper Soup</span><span>🍛 Egusi Soup</span><span>🍖 Assorted Meat</span>
+    <span>🌶️ Ofe Akwu</span><span>🍚 Rice & Stew</span><span>🥩 Fresh Beef</span>
+    <span>🍗 Chicken</span><span>🐐 Goat Meat</span><span>🍲 Pepper Soup</span>
+    <span>🍛 Egusi Soup</span><span>🍖 Assorted Meat</span><span>🌶️ Ofe Akwu</span>
+    <span>🍚 Rice & Stew</span>
+  </div>
+</div>
+
+<!-- MENU -->
+<section class="section categories" id="menu">
+  <div class="section-tag">Our Menu</div>
+  <h2 class="section-title">What We Serve Today</h2>
+  <p class="section-sub">Choose from fresh butcher cuts or ready-to-eat hot meals, all prepared with care every morning.</p>
+
+  <div class="cat-grid" id="catGrid">
+    <button class="cat-btn active" onclick="filterMenu('all',this)">All Items</button>
+    <button class="cat-btn" onclick="filterMenu('cuts',this)">🥩 Fresh Cuts</button>
+    <button class="cat-btn" onclick="filterMenu('meals',this)">🍲 Hot Meals</button>
+    <button class="cat-btn" onclick="filterMenu('soups',this)">🍜 Soups</button>
+  </div>
+
+  <div class="menu-grid" id="menuGrid"></div>
+</section>
+
+<!-- ABOUT -->
+<section class="section about" id="about">
+  <div class="about-grid">
+    <div class="about-text">
+      <div class="section-tag" style="background:rgba(212,160,23,0.1);color:var(--gold)">About Us</div>
+      <h2 class="section-title">The Kitchen Behind<br/>Every Great Meal</h2>
+      <p>Krislaw Kitchen is Oye's trusted butcher shop and local kitchen, located right on University Road beside Feast & Chill. We've been serving the community with fresh, quality meat cuts and hearty Nigerian home cooking that keeps people coming back.</p>
+      <p>Every cut is fresh. Every soup is made from scratch. Every meal tells you someone cared about what you're eating.</p>
+      <div class="about-features">
+        <div class="feat">
+          <div class="feat-icon">🔪</div>
+          <div>
+            <div class="feat-title">Expert Butchery</div>
+            <div class="feat-desc">Precise cuts of beef, goat, chicken and assorted — done right every time.</div>
+          </div>
+        </div>
+        <div class="feat">
+          <div class="feat-icon">🌿</div>
+          <div>
+            <div class="feat-title">Fresh & Local</div>
+            <div class="feat-desc">Sourced fresh daily. No frozen stock. Just real, flavourful produce.</div>
+          </div>
+        </div>
+        <div class="feat">
+          <div class="feat-icon">💰</div>
+          <div>
+            <div class="feat-title">Affordable Portions</div>
+            <div class="feat-desc">Big sizes from ₦2,000 — quality food that doesn't break the bank.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="about-visual">
+      <div class="info-card">
+        <h3>📍 Find Us</h3>
+        <div class="info-row"><span class="info-icon">🗺️</span> Q8WF+QVP, University Rd, Oye 370112, Ekiti</div>
+        <div class="info-row"><span class="info-icon">🏠</span> Beside Feast & Chill</div>
+        <div class="info-row"><span class="info-icon">📞</span> <a href="tel:+2348160496315" style="color:var(--gold);text-decoration:none">+234 816 049 6315</a></div>
+      </div>
+      <div class="info-card">
+        <h3>🕐 Opening Hours</h3>
+        <div style="margin-bottom:10px"><span class="open-badge">Open Now</span></div>
+        <div class="hours-grid">
+          <div class="hour-row"><span>Mon – Sat</span><span style="color:#fff;font-weight:600">7 AM – 9 PM</span></div>
+          <div class="hour-row"><span>Sunday</span><span style="color:#fff;font-weight:600">8 AM – 6 PM</span></div>
+        </div>
+      </div>
+      <div class="info-card">
+        <h3>⭐ Customer Reviews</h3>
+        <div style="font-size:1.5rem;margin-bottom:6px;">★★★½<span style="color:#555">☆</span></div>
+        <div style="font-size:.82rem;color:#c8a98a;">"A great place — big size food for ₦2,000 with meat." — Vema 2x</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LOCATION -->
+<section class="location-strip" id="location">
+  <div class="section-tag">Get Here</div>
+  <h2 class="section-title">Visit Krislaw Kitchen</h2>
+  <div class="map-wrapper">
+    <div class="map-placeholder">
+      <span class="map-icon">📍</span>
+      <h3>University Road, Oye Ekiti</h3>
+      <p>Q8WF+QVP — Beside Feast & Chill, Oye 370112, Ekiti, Nigeria</p>
+      <a href="https://maps.google.com/?q=Krislaw+Kitchen+Oye+Ekiti+Nigeria" target="_blank">Open in Google Maps →</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-logo">Krislaw <span>Kitchen</span></div>
+    <p style="margin-top:6px;">Fresh cuts & hot meals · Oye, Ekiti</p>
+  </div>
+  <p>© 2025 Krislaw Kitchen. All rights reserved.</p>
+  <p><a href="tel:+2348160496315" style="color:var(--gold);text-decoration:none;">📞 +234 816 049 6315</a></p>
+</footer>
+
+<!-- CART OVERLAY -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-panel" id="cartPanel">
+  <div class="cart-header">
+    <h2>🛒 Your Order</h2>
+    <button class="cart-close" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty"><span class="empty-icon">🍽️</span><p>Your cart is empty.<br/>Add something delicious!</p></div>
+  </div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="subtotal">
+      <span>Subtotal</span>
+      <span class="subtotal-amount" id="subtotalAmt">₦0</span>
+    </div>
+    <p class="cart-note">📞 We'll confirm your order by phone after checkout.</p>
+    <button class="checkout-btn" onclick="checkout()">Place Order via WhatsApp 💬</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ Added to cart!</div>
+
+<script>
+const menuItems = [
+  {id:1, name:"Fresh Beef (per kg)", emoji:"🥩", desc:"Premium quality fresh beef, perfectly trimmed and ready to cook.", price:2500, cat:"cuts", badge:""},
+  {id:2, name:"Goat Meat (per kg)", emoji:"🐐", desc:"Fresh goat meat cut to your preference. Rich flavour, tender cuts.", price:3000, cat:"cuts", badge:"hot"},
+  {id:3, name:"Whole Chicken", emoji:"🍗", desc:"Fresh whole chicken, cleaned and ready for the pot or grill.", price:3500, cat:"cuts", badge:""},
+  {id:4, name:"Assorted Meat", emoji:"🍖", desc:"Mix of shaki, kpomo, and offals. Perfect for soups and stews.", price:2000, cat:"cuts", badge:"hot"},
+  {id:5, name:"Pork Cuts", emoji:"🥓", desc:"Fresh pork cuts for those who like a different kind of flavour.", price:2200, cat:"cuts", badge:"new"},
+  {id:6, name:"Rice & Beef Stew", emoji:"🍚", desc:"White rice served with rich tomato beef stew and a generous meat portion.", price:1500, cat:"meals", badge:""},
+  {id:7, name:"Jollof Rice Combo", emoji:"🍛", desc:"Party-style jollof rice with chicken and fried plantain. Big portion.", price:2000, cat:"meals", badge:"hot"},
+  {id:8, name:"Eba & Egusi Soup", emoji:"🫕", desc:"Smooth eba paired with thick egusi soup loaded with assorted meat.", price:1500, cat:"meals", badge:""},
+  {id:9, name:"Pounded Yam & Egusi", emoji:"🍲", desc:"Freshly pounded yam with hearty egusi soup cooked with beef and stockfish.", price:2000, cat:"soups", badge:""},
+  {id:10, name:"Goat Pepper Soup", emoji:"🌶️", desc:"Hot and spicy goat meat pepper soup. Great for any time of day.", price:2000, cat:"soups", badge:"hot"},
+  {id:11, name:"Ofe Akwu (Banga Soup)", emoji:"🥘", desc:"Palm nut soup with beef, fresh fish and aromatic spices. Served with starch or eba.", price:1800, cat:"soups", badge:"new"},
+  {id:12, name:"Catfish Pepper Soup", emoji:"🐟", desc:"Fresh catfish in spiced broth with utazi leaves. A local favourite.", price:2500, cat:"soups", badge:""},
+];
+
+let cart = [];
+let activeFilter = 'all';
+
+function renderMenu(filter) {
+  const grid = document.getElementById('menuGrid');
+  const items = filter === 'all' ? menuItems : menuItems.filter(i=>i.cat===filter);
+  grid.innerHTML = items.map(item => {
+    const inCart = cart.find(c=>c.id===item.id);
+    const badge = item.badge==='new' ? '<div class="badge-new">New</div>' : item.badge==='hot' ? '<div class="badge-hot">🔥 Hot</div>' : '';
+    const controls = inCart
+      ? `<div class="item-count">
+           <button class="qty-btn" onclick="changeQty(${item.id},-1)">−</button>
+           <span class="qty-num">${inCart.qty}</span>
+           <button class="qty-btn" onclick="changeQty(${item.id},1)">+</button>
+         </div>`
+      : `<button class="add-btn" onclick="addToCart(${item.id})">+</button>`;
+    return `<div class="card" id="card-${item.id}">
+      <div class="card-img">${badge}${item.emoji}</div>
+      <div class="card-body">
+        <div class="card-name">${item.name}</div>
+        <div class="card-desc">${item.desc}</div>
+        <div class="card-footer">
+          <div class="price">₦${item.price.toLocaleString()}</div>
+          ${controls}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterMenu(cat, btn) {
+  activeFilter = cat;
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMenu(cat);
+}
+
+function addToCart(id) {
+  const item = menuItems.find(i=>i.id===id);
+  const existing = cart.find(c=>c.id===id);
+  if (existing) { existing.qty++; }
+  else { cart.push({...item, qty:1}); }
+  updateCartUI();
+  renderMenu(activeFilter);
+  showToast(`${item.emoji} ${item.name} added!`);
+}
+
+function changeQty(id, delta) {
+  const idx = cart.findIndex(c=>c.id===id);
+  if (idx===-1) return;
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) cart.splice(idx,1);
+  updateCartUI();
+  renderMenu(activeFilter);
+  renderCartItems();
+}
+
+function updateCartUI() {
+  const total = cart.reduce((s,c)=>s+c.qty,0);
+  document.getElementById('cartCount').textContent = total;
+}
+
+function openCart() {
+  document.getElementById('cartOverlay').classList.add('open');
+  document.getElementById('cartPanel').classList.add('open');
+  renderCartItems();
+}
+function closeCart() {
+  document.getElementById('cartOverlay').classList.remove('open');
+  document.getElementById('cartPanel').classList.remove('open');
+}
+
+function renderCartItems() {
+  const box = document.getElementById('cartItems');
+  const footer = document.getElementById('cartFooter');
+  if (!cart.length) {
+    box.innerHTML = `<div class="cart-empty"><span class="empty-icon">🍽️</span><p>Your cart is empty.<br/>Add something delicious!</p></div>`;
+    footer.style.display='none'; return;
+  }
+  footer.style.display='block';
+  const subtotal = cart.reduce((s,c)=>s+c.price*c.qty,0);
+  document.getElementById('subtotalAmt').textContent = `₦${subtotal.toLocaleString()}`;
+  box.innerHTML = cart.map(c=>`
+    <div class="cart-item">
+      <div class="cart-item-emoji">${c.emoji}</div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${c.name}</div>
+        <div class="cart-item-price">₦${(c.price*c.qty).toLocaleString()}</div>
+        <div class="cart-item-controls">
+          <button class="cqty-btn" onclick="changeQty(${c.id},-1)">−</button>
+          <span>${c.qty}</span>
+          <button class="cqty-btn" onclick="changeQty(${c.id},1)">+</button>
+          <button class="remove-btn" onclick="changeQty(${c.id},-${c.qty})">🗑</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function checkout() {
+  if (!cart.length) return;
+  const lines = cart.map(c=>`• ${c.name} x${c.qty} = ₦${(c.price*c.qty).toLocaleString()}`).join('%0A');
+  const total = cart.reduce((s,c)=>s+c.price*c.qty,0);
+  const msg = `Hello Krislaw Kitchen!🥩%0A%0AI'd like to order:%0A${lines}%0A%0ATotal: ₦${total.toLocaleString()}%0APlease confirm my order. Thank you!`;
+  window.open(`https://wa.me/2348160496315?text=${msg}`,'_blank');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = '✅ ' + msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+function toggleMenu() {
+  const links = document.querySelector('.nav-links');
+  links.style.display = links.style.display==='flex' ? 'none' : 'flex';
+  links.style.flexDirection = 'column';
+  links.style.position = 'absolute';
+  links.style.top = '64px';
+  links.style.left = '0';
+  links.style.width = '100%';
+  links.style.background = '#1A0A00';
+  links.style.padding = '16px 5%';
+  links.style.gap = '16px';
+}
+
+renderMenu('all');
+
+// LOADER — hide after assets ready
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+  }, 2200);
+});
+</script>
+</body>
+</html>
